@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>서울 전통·복고 가게 지도</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body, html { margin:0; padding:0; height:100%; }
+    #map { height: 100vh; width: 100%; }
+    .popup-image { width: 100%; max-width: 300px; height: auto; display:block; margin-bottom:8px; border-radius:6px; }
+    .popup-title { font-weight:700; margin-bottom:6px; }
+    .popup-desc { margin-bottom:6px; }
+    .btn-link { display:inline-block; padding:6px 8px; background:#2b7be4; color:#fff; text-decoration:none; border-radius:4px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map').setView([37.571, 126.983], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // 전통·복고 카페 · 찻집 · 빈티지 상점 목록 (샘플)
+    var places = [
+      {
+        name: "북촌다과 (전통 찻집)",
+        lat: 37.5823, lng: 126.9830,
+        img: "https://source.unsplash.com/600x400/?traditional,tea,house,seoul",
+        desc: "북촌 한옥 골목에 위치한 전통 찻집. 조용한 한옥 분위기에서 전통 차와 다과를 즐길 수 있습니다. 추천: 유자차, 약과.",
+        address: "북촌로 일대",
+        hours: "10:00 - 19:00 (월 휴무)"
+      },
+      {
+        name: "인사동 찻집",
+        lat: 37.5740, lng: 126.9852,
+        img: "https://source.unsplash.com/600x400/?insadong,tea,traditional",
+        desc: "인사동 거리 안에 있는 전통 찻집. 한국 전통 다도를 체험할 수 있는 프로그램이 종종 열립니다.",
+        address: "인사동",
+        hours: "09:30 - 20:00"
+      },
+      {
+        name: "익선동 온기 (복고 카페)",
+        lat: 37.5715, lng: 126.9940,
+        img: "https://source.unsplash.com/600x400/?vintage,cafe,seoul",
+        desc: "복고풍 인테리어로 유명한 익선동 카페. 레트로 소품과 함께 사진 찍기 좋습니다.",
+        address: "익선동 골목",
+        hours: "11:00 - 22:00"
+      },
+      {
+        name: "삼청동 차방",
+        lat: 37.5826, lng: 126.9827,
+        img: "https://source.unsplash.com/600x400/?samcheongdong,tea,house",
+        desc: "삼청동의 고즈넉한 한옥 찻집. 창밖 경치를 보며 차를 마시기 좋습니다.",
+        address: "삼청동",
+        hours: "10:00 - 18:00"
+      },
+      {
+        name: "서촌 한옥 찻집",
+        lat: 37.5836, lng: 126.9669,
+        img: "https://source.unsplash.com/600x400/?seochon,teahouse",
+        desc: "서촌 골목 속에 숨은 한옥 찻집. 전통 분위기를 잘 살린 인테리어가 특징입니다.",
+        address: "서촌 일대",
+        hours: "11:00 - 19:00"
+      },
+      {
+        name: "을지로 한약방 (복고 잡화 느낌)",
+        lat: 37.5665, lng: 126.9940,
+        img: "https://source.unsplash.com/600x400/?herbal,shop,retro",
+        desc: "을지로 구석구석의 오래된 한약방/잡화점. 빈티지한 약병과 소품이 볼거리입니다.",
+        address: "을지로",
+        hours: "09:00 - 18:00"
+      },
+      {
+        name: "광장시장 전통차집",
+        lat: 37.5706, lng: 126.9994,
+        img: "https://source.unsplash.com/600x400/?gwangjang,market,tea",
+        desc: "광장시장 근처의 전통 다실. 시장 구경 후 전통차로 휴식하기 좋습니다.",
+        address: "광장시장 인근",
+        hours: "10:00 - 20:00"
+      },
+      {
+        name: "종로 골목 레트로 카페",
+        lat: 37.5700, lng: 126.9820,
+        img: "https://source.unsplash.com/600x400/?retro,cafe,alley",
+        desc: "종로 골목에 있는 작은 복고 카페. 아날로그 감성의 소품과 음료가 특징입니다.",
+        address: "종로 일대",
+        hours: "11:00 - 21:00"
+      },
+      {
+        name: "혜화동 전통 찻집",
+        lat: 37.5826, lng: 127.0017,
+        img: "https://source.unsplash.com/600x400/?hyehwa,tea,house",
+        desc: "대학가 근처의 아늑한 찻집. 학생들이 많이 찾는 편안한 분위기입니다.",
+        address: "혜화동",
+        hours: "10:30 - 22:00"
+      },
+      {
+        name: "연남동 빈티지 잡화점",
+        lat: 37.5663, lng: 126.9228,
+        img: "https://source.unsplash.com/600x400/?vintage,shop,store,seoul",
+        desc: "연남동의 빈티지 상점. 옛 소품과 의류, 생활잡화를 판매합니다.",
+        address: "연남동",
+        hours: "12:00 - 20:00"
+      }
+    ];
+
+    // 마커 추가 및 팝업 구성
+    places.forEach(function(p) {
+      var marker = L.marker([p.lat, p.lng]).addTo(map);
+      var popupContent = '<div class="popup">' +
+        '<div class="popup-title">' + p.name + '</div>' +
+        '<img class="popup-image" src="' + p.img + '" alt="' + p.name + '">' +
+        '<div class="popup-desc">' + p.desc + '</div>' +
+        '<div><strong>주소</strong>: ' + p.address + '</div>' +
+        '<div><strong>영업시간</strong>: ' + p.hours + '</div>' +
+        '<div style="margin-top:6px;"><a class="btn-link" href="https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng + '" target="_blank">구글 지도에서 보기</a></div>' +
+        '</div>';
+      marker.bindPopup(popupContent);
+    });
+
+    // 클러스터나 기타 기능은 필요하면 추가 가능
+  </script>
+</body>
+</html>
